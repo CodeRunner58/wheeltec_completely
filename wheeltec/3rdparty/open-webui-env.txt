@@ -1,0 +1,21 @@
+export HF_ENDPOINT=https://hf-mirror.com
+export OLLAMA_BASE_URL=http://127.0.0.1:11434
+export DEFAULT_MODELS="deepseek-v2"
+export DEFAULT_MODELS="llava-llama3"
+
+export HF_ENDPOINT=https://hf-mirror.com
+export OPENAI_API_BASE_URL=https://api.deepseek.com/v1
+export OPENAI_API_KEY="sk-ad7bf27da3374dafaf91fec70187ba73"
+
+ollama run deepseek-r1:1.5b-qwen-distill-q8_0
+
+https://api.lingyiwanwu.com/v1
+sudo journalctl -u ollama -f
+
+你是谁？你能做什么？
+who you are ? what can you do ?
+ros2 run ollama_ros_chat chat_client
+ros2 run ollama_ros_chat topic_server
+
+写一段春联吧！
+谢谢你，能否用刚刚春联的样式，写一首四句话的古诗？

@@ -1,0 +1,2 @@
+Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /home/wheeltec/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+100.0%

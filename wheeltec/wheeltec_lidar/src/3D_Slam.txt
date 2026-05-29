@@ -1,0 +1,30 @@
+一、Lio-sam建图算法
+
+roslaunch lio_sam run.launch
+或
+roslaunch turn_on_wheeltec_robot 3d_slam.launch
+记录数据包：
+rosbag record /point_cloud_raw /imu /odom /scan
+保存：
+rosservice call /lio_sam/save_map 0.2 "/Downloads/LOAM/"
+
+二、lego_loam建图算法
+roslaunch lego_loam run.launch
+或
+roslaunch turn_on_wheeltec_robot 3d_slam.launch
+记录数据包：
+保存地图：
+
+三、cartographer_3d建图算法
+roslaunch turn_on_wheeltec_robot 3d_slam.launch
+结束建图：
+rosservice call /finish_trajectory 0
+保存地图
+rosservice call /write_state map.pbstream false
+将地图数据转换
+①
+roslaunch cartographer_ros assets_writer_wheeltec_3d.launch
+bag_filenames:=${HOME}/2022-01-04-02-17-04.bag
+pose_graph_filename:=${HOME}/.ros/map.pbstream
+②
+pcl_ply2pcd your.bag_points.ply your_pcd_filename.pcd

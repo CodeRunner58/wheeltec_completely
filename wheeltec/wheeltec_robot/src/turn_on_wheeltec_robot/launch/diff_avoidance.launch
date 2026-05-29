@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- 差速驱动避障节点启动文件 -->
+    
+    <!-- 参数定义 -->
+    <arg name="safety_distance" default="0.6" doc="安全距离（米）"/>
+    <arg name="forward_speed" default="0.2" doc="直行速度（m/s）"/>
+    <arg name="rotate_speed" default="0.5" doc="旋转速度（rad/s）"/>
+    <arg name="detection_angle" default="20" doc="前方检测角度（度）"/>
+    <arg name="output" default="screen" doc="输出方式: screen 或 log"/>
+    
+    <!-- 启动避障节点 -->
+    <node pkg="turn_on_wheeltec_robot" 
+          type="diff_avoidance.py" 
+          name="diff_avoidance_node" 
+          output="$(arg output)"
+          launch-prefix="python3">
+        
+        <!-- 传递参数给节点 -->
+        <param name="safety_distance" value="$(arg safety_distance)" type="double"/>
+        <param name="forward_speed" value="$(arg forward_speed)" type="double"/>
+        <param name="rotate_speed" value="$(arg rotate_speed)" type="double"/>
+        <param name="detection_angle" value="$(arg detection_angle)" type="double"/>
+        
+        <!-- 重映射话题（如需要） -->
+        <remap from="/scan" to="/scan"/>
+        <remap from="/cmd_vel" to="/cmd_vel"/>
+    </node>
+
+</launch>

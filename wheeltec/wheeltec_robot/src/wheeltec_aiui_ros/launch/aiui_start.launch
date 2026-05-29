@@ -1,0 +1,14 @@
+<launch>
+  <rosparam command="load" file="$(find xf_mic_asr_offline_circle)/config/appid_params.yaml" />
+  <!--设置为功能包的路径-->
+  <arg name="package_path" default = "$(find wheeltec_aiui_ros)" />
+
+  <node pkg="xf_mic_asr_offline_circle" type="wheeltec_mic" name="wheeltec_mic" output="screen">
+    <param name="usart_port_name"  type="string" value="/dev/wheeltec_mic"/>
+  </node>
+
+  <node pkg="wheeltec_aiui_ros" type="wheeltec_aiui_ros" name="wheeltec_aiui_ros" output="screen">
+    <param name="source_path" type="string" value="$(find wheeltec_aiui_ros)"/>
+  </node>
+
+</launch>

@@ -1,0 +1,55 @@
+<launch>
+  <arg name="car_mode" default="top_akm_dl" />
+
+  <!-- 启动机器人底盘（适配LIO-SAM，关闭原生导航） -->
+  <include file="$(find turn_on_wheeltec_robot)/launch/turn_on_wheeltec_robot.launch">
+    <arg name="navigation" value="false"/>
+    <arg name="pure3d_nav" value="false"/>
+    <arg name="odom_frame_id" value="odom"/>
+    <arg name="is_cartographer" value="true"/>
+  </include>
+
+  <!-- 启动激光雷达 -->
+  <include file="$(find turn_on_wheeltec_robot)/launch/wheeltec_lidar.launch" />
+
+  <!-- 启动LIO-SAM激光里程计 -->
+  <include file="$(find lio_sam)/launch/run.launch" />
+
+  <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen" clear_params="true">
+    <!-- 规划器配置 -->
+    <param name="base_global_planner" value="global_planner/GlobalPlanner"/>
+    <param name="base_local_planner" value="teb_local_planner/TebLocalPlannerROS"/>
+
+    <!-- 通用导航参数 -->
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_nav_common/move_base_params.yaml" command="load" />
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_nav_common/base_global_planner_param.yaml" command="load" />
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_nav_common/teb_local_planner_params.yaml" command="load" />
+
+    <!-- 通用代价地图参数 -->
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_costmap_common/costmap_common_params.yaml" command="load" ns="global_costmap"/>
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_costmap_common/costmap_common_params.yaml" command="load" ns="local_costmap"/>
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_costmap_common/local_costmap_params.yaml" command="load" />
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_costmap_common/global_costmap_params.yaml" command="load" />
+
+    <!-- 车型专属参数 -->
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_costmap_car/param_$(arg car_mode)/teb_local_planner_params.yaml" command="load"/>
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_costmap_car/param_$(arg car_mode)/costmap_car_params.yaml" command="load" ns="global_costmap"/>
+    <rosparam file="$(find turn_on_wheeltec_robot)/params_costmap_car/param_$(arg car_mode)/costmap_car_params.yaml" command="load" ns="local_costmap"/>
+
+    <!-- 关闭静态地图（LIO-SAM 无地图文件） -->
+    <param name="global_costmap/static_layer/enabled" value="false"/>
+    <param name="local_costmap/static_layer/enabled" value="false"/>
+    <!-- 开启滚动窗口（实时建图导航必须开启） -->
+    <param name="global_costmap/rolling_window" value="true"/>
+    <param name="global_costmap/width" value="15.0"/>
+    <param name="global_costmap/height" value="15.0"/>
+    <!-- 修复坐标系等待问题 -->
+    <param name="global_costmap/transform_tolerance" value="1.0"/>
+    <param name="local_costmap/transform_tolerance" value="1.0"/>
+
+  </node>
+
+  <!-- 启动无限自主探索节点 -->
+  <include file="$(find turn_on_wheeltec_robot)/launch/endless_explorer.launch" />
+
+</launch>

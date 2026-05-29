@@ -1,0 +1,21 @@
+<launch>
+    <arg name="forward_distance" default="3.0" doc="每次向前探索的距离"/>
+    
+    <arg name="escape_distance" default="2.0" doc="死胡同逃脱倒车距离"/>
+    
+    <arg name="escape_angle" default="1.5708" doc="死胡同逃脱打方向角度"/>
+    
+    <arg name="failure_threshold" default="3" doc="触发逃脱的连续失败次数阈值"/>
+
+    <arg name="goal_timeout" default="45.0" doc="单个导航目标的超时时间"/>
+
+
+    <node pkg="turn_on_wheeltec_robot" type="endless_explorer.py" name="endless_explorer_node" output="screen">
+        <param name="forward_distance" value="$(arg forward_distance)" />
+        <param name="escape_distance" value="$(arg escape_distance)" />
+        <param name="escape_angle" value="$(arg escape_angle)" />
+        <param name="failure_threshold" value="$(arg failure_threshold)" />
+        <param name="goal_timeout" value="$(arg goal_timeout)" />
+    </node>
+
+</launch>

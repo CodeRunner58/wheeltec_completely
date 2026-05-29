@@ -1,0 +1,36 @@
+<launch>
+    <!-- 1. 启动底层驱动 -->
+    <node pkg="turn_on_wheeltec_robot" type="wheeltec_robot_node" name="wheeltec_robot" output="screen">
+        <param name="usart_port_name" value="/dev/wheeltec_controller"/>
+        <remap from="odom" to="odom_raw"/>
+    </node>
+    
+    <include file="$(find lslidar_cx_driver)/launch/autoware_start_c16.launch" />
+    <include file="$(find yesense_imu)/launch/yesense_ahrs.launch" />
+
+    <!-- 2. 坐标变换 -->
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_to_laser" args="0 0 0.5 0 0 0 base_footprint lslidar"/>
+
+    <!-- 3. 启动 LIO-SAM (建图与定位) -->
+    <node pkg="lio_sam" type="lio_sam_mapOptimization" name="lio_sam_mapOptimization" output="screen">
+        <param name="pointCloudTopic" value="/lslidar_point_cloud"/>
+        <param name="imuTopic" value="/imu_base"/>
+    </node>
+
+    <!-- 4. 启动 move_base (路径规划与避障) -->
+    <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+        <rosparam file="$(find wheeltec_nav)/config/costmap_common_params.yaml" command="load" ns="global_costmap" />
+        <rosparam file="$(find wheeltec_nav)/config/costmap_common_params.yaml" command="load" ns="local_costmap" />
+        <rosparam file="$(find wheeltec_nav)/config/local_costmap_params.yaml" command="load" />
+        <rosparam file="$(find wheeltec_nav)/config/global_costmap_params.yaml" command="load" />
+        <rosparam file="$(find wheeltec_nav)/config/move_base_params.yaml" command="load" />
+        <rosparam file="$(find wheeltec_nav)/config/dwa_local_planner_params.yaml" command="load" />
+
+        <param name="base_local_planner" value="dwa_local_planner/DWAPlannerROS" />
+        <!-- 导航使用 LIO-SAM 发布的里程计 -->
+        <remap from="odom" to="odometry/imu" />
+    </node>
+
+    <!-- 5. 速度转换 -->
+    <node pkg="turn_on_wheeltec_robot" type="twist_transform" name="twist_transform" output="screen"/>
+</launch>

@@ -1,0 +1,5 @@
+<launch>
+
+    <arg name="project" default="ollama_chat_ros"/>
+    <node pkg="ollama_chat_ros" type="chat_service.py" name="chat_server" output="screen"/>
+</launch>

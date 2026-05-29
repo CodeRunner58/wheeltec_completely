@@ -1,0 +1,6 @@
+autoware采用docker安装方式安装，进入autoware镜像需要在autoware.ai下运行sudo sh open.sh
+
+1.autoware_shared_dir文件夹是与autoware docker镜像唯一共享的文件夹
+2.autoware docker退出后会重置镜像，除了autoware_shared_dir文件夹不会重置，其他文件夹均会被重置，autoware docker镜像保存的文件需要保存在autoware_shared_dir文件夹下
+3.运行autoware功能命令：roslaunch runtime_manager runtime_manager.launch
+4.不要在autoware docker镜像中运行rviz  rqt   pcl_viewer，autoware的rviz配置文件在autoware_shared_dir下。
